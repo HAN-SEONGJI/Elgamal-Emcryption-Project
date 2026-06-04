@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoCalc Elgamal Web</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><span class="icon"></span> Kriptografi Elgamal</h1>
+            <p>Platform Interaktif Pengamanan Pesan Teks Asimetris</p>
+        </header>
+
+        <main>
+            <!-- Bagian Pembangkitan Kunci -->
+            <section class="card" id="keygen-section">
+                <h2>1. Pembangkitan Kunci (Key Generation)</h2>
+                <div class="grid-2-cols">
+                    <!-- Kolom Kiri: Input -->
+                    <div class="col-input">
+                        <div class="input-group">
+                            <label for="p-input">Bilangan Prima (p):</label>
+                            <input type="text" id="p-input" placeholder="Masukkan bilangan prima besar">
+                            <small class="hint-text">Harus berupa bilangan prima aman (Safe Prime).</small>
+                            <small class="error-text" id="p-error">Nilai harus berupa angka prima.</small>
+                        </div>
+                        <div class="input-group">
+                            <label for="g-input">Generator (g):</label>
+                            <input type="text" id="g-input" placeholder="Masukkan generator (g < p)">
+                            <small class="hint-text">Harus merupakan akar primitif dari p, di mana g &lt; p.</small>
+                        </div>
+                        <div class="button-group">
+                            <button id="btn-generate-params" class="btn-secondary">Acak Parameter (p & g)</button>
+                            <button id="btn-generate-keys" class="btn-primary">Bangkitkan Kunci</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Kolom Kanan: Output -->
+                    <div class="col-output">
+                        <div class="output-group">
+                            <div class="key-box">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                    <strong style="margin-bottom: 0;">Kunci Publik (p, g, y):</strong>
+                                    <button class="btn-secondary btn-copy" data-target="public-key-out" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">Salin</button>
+                                </div>
+                                <textarea id="public-key-out" readonly></textarea>
+                            </div>
+                            <div class="key-box">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                    <strong style="margin-bottom: 0;">Kunci Privat (x):</strong>
+                                    <button class="btn-secondary btn-copy" data-target="private-key-out" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">Salin</button>
+                                </div>
+                                <textarea id="private-key-out" readonly></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bagian Enkripsi -->
+            <section class="card" id="encrypt-section">
+                <h2>2. Enkripsi (Encryption)</h2>
+                <div class="grid-2-cols">
+                    <!-- Kolom Kiri: Input -->
+                    <div class="col-input">
+                        <div class="input-group">
+                            <label for="plain-text-in">Pesan Teks Asli (Plaintext):</label>
+                            <textarea id="plain-text-in" placeholder="Masukkan pesan rahasia..."></textarea>
+                            <small class="hint-text">Nilai ASCII setiap karakter (m) harus lebih kecil dari p (m &lt; p).</small>
+                            <small class="error-text" id="plain-error">ASCII karakter melampaui nilai p!</small>
+                        </div>
+                        <div class="input-group">
+                            <label>Gunakan Kunci Publik (p, g, y) & Kunci Sesi (k):</label>
+                            <div class="multi-input">
+                                <div>
+                                    <input type="text" id="enc-p" placeholder="p">
+                                    <small class="hint-text">Prima p</small>
+                                </div>
+                                <div>
+                                    <input type="text" id="enc-g" placeholder="g">
+                                    <small class="hint-text">Generator g</small>
+                                </div>
+                                <div>
+                                    <input type="text" id="enc-y" placeholder="y">
+                                    <small class="hint-text">Kunci y</small>
+                                </div>
+                                <div>
+                                    <input type="text" id="enc-k" placeholder="k (Acak)" readonly title="Kunci Sesi Acak (k)">
+                                    <small class="hint-text">1 &lt; k &lt; p-1</small>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="btn-encrypt" class="btn-primary" style="width: 100%;">Enkripsi Pesan</button>
+                    </div>
+
+                    <!-- Kolom Kanan: Output & Log -->
+                    <div class="col-output">
+                        <div class="output-group" style="margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <strong style="margin-bottom: 0;">Ciphertext (Pasangan a, b):</strong>
+                                <button class="btn-secondary btn-copy" data-target="cipher-text-out" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">Salin</button>
+                            </div>
+                            <textarea id="cipher-text-out" readonly></textarea>
+                        </div>
+                        
+                        <div class="output-group" style="background-color: rgba(0, 255, 102, 0.05); border-left-color: var(--accent-color);">
+                            <strong style="color: var(--accent-color);">Log Terminal (Matematika):</strong>
+                            <textarea id="enc-log" class="log-terminal" readonly placeholder="[Menunggu proses enkripsi...]"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bagian Dekripsi -->
+            <section class="card" id="decrypt-section">
+                <h2>3. Dekripsi (Decryption)</h2>
+                <div class="grid-2-cols">
+                    <!-- Kolom Kiri: Input -->
+                    <div class="col-input">
+                        <div class="input-group">
+                            <label for="cipher-text-in">Ciphertext (Pasangan a, b):</label>
+                            <textarea id="cipher-text-in" placeholder="Format: a1,b1 a2,b2 ..."></textarea>
+                            <small class="hint-text">Dipisahkan oleh spasi antar pasangan blok.</small>
+                        </div>
+                        <div class="input-group">
+                            <label>Gunakan Kunci Privat & Prima (x, p):</label>
+                            <div class="multi-input">
+                                <div>
+                                    <input type="text" id="dec-x" placeholder="x">
+                                    <small class="hint-text">Kunci Privat x</small>
+                                </div>
+                                <div>
+                                    <input type="text" id="dec-p" placeholder="p">
+                                    <small class="hint-text">Prima p</small>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="btn-decrypt" class="btn-primary" style="width: 100%;">Dekripsi Pesan</button>
+                    </div>
+
+                    <!-- Kolom Kanan: Output & Log -->
+                    <div class="col-output">
+                        <div class="output-group" style="margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <strong style="margin-bottom: 0;">Pesan Teks Asli (Plaintext):</strong>
+                                <button class="btn-secondary btn-copy" data-target="plain-text-out" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">Salin</button>
+                            </div>
+                            <textarea id="plain-text-out" readonly></textarea>
+                        </div>
+                        
+                        <div class="output-group" style="background-color: rgba(0, 255, 102, 0.05); border-left-color: var(--accent-color);">
+                            <strong style="color: var(--accent-color);">Log Terminal (Matematika):</strong>
+                            <textarea id="dec-log" class="log-terminal" readonly placeholder="[Menunggu proses dekripsi...]"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>&copy; 2026 - Cybersecurity Project (Elgamal Algorithm)</p>
+        </footer>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
